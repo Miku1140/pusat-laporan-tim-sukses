@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pusat Laporan Tim Sukses</title>
+<style>
+:root{--bg:#10161a;--surface:#182228;--surface2:#1f2d35;--text:#e8f0f2;--muted:#9db4bc;--accent:#2dd4bf;--accent2:#facc15;--danger:#fb7185;--border:#2a3b44}
+body[data-theme="teal"]{--bg:#06201d;--surface:#0b2f2b;--surface2:#103d38;--text:#e6fffb;--muted:#9fd8cf;--accent:#2dd4bf;--accent2:#fde68a;--border:#17524c}
+body[data-theme="ungu"]{--bg:#171126;--surface:#22183d;--surface2:#2c2050;--text:#f1eaff;--muted:#b9a8e8;--accent:#a78bfa;--accent2:#facc15;--border:#3d2f6b}
+body[data-theme="biru"]{--bg:#081426;--surface:#0e213d;--surface2:#142c52;--text:#e6f0ff;--muted:#9db9dd;--accent:#38bdf8;--accent2:#facc15;--border:#1e3a63}
+body[data-theme="krem"]{--bg:#f7f0df;--surface:#fffaf0;--surface2:#f3e8cf;--text:#24313a;--muted:#64757f;--accent:#0f766e;--accent2:#d97706;--border:#e2d5b8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:84px}
+header{padding:20px 16px 8px;max-width:860px;margin:auto}
+h1{margin:0;font-size:24px}header p{color:var(--muted);margin:6px 0 0;font-size:14px}
+main{max-width:860px;margin:auto;padding:12px 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:17px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:center}
+.row:last-child{border-bottom:none}
+small{color:var(--muted);display:block;margin-top:2px}
+.badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface2);color:var(--accent);white-space:nowrap}
+.badge.warn{color:var(--accent2)}.badge.bad{color:var(--danger)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.emp{background:var(--surface2);border-radius:12px;padding:12px}
+.emp b{display:block}.emp span{color:var(--muted);font-size:13px}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;padding:10px 14px}
+button.primary{background:var(--accent);color:#06201d;border:none;font-weight:700}
+button.ok{background:#14532d;color:#bbf7d0;border:none;font-weight:700}
+button.no{background:#5b1220;color:#fecdd3;border:none;font-weight:700}
+textarea,input,select{width:100%;font:inherit;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;margin:8px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;margin:0 3px;border:none;background:transparent;color:var(--muted);font-size:13px;padding:10px 2px}
+nav button.active{color:var(--accent);font-weight:800;background:var(--surface2)}
+section{display:none}section.active{display:block}
+.themebar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.themebar button.active{outline:2px solid var(--accent)}
+.note{color:var(--muted);font-size:13px;line-height:1.5}
+</style>
+</head>
+<body data-theme="adem">
+<header>
+<h1>🏢 Pusat Laporan Tim Sukses</h1>
+<p>Versi unduhan — pantau limit render, laporan, tim, video, dan perintah dari satu file.</p>
+<div class="themebar" id="themes"></div>
+</header>
+<main>
+<section id="tab-monitor" class="active">
+<div class="card"><h2>⏳ Limit Aplikasi Render</h2><div id="limits"></div>
+<p class="note">Data awal 15 Desember 2026. Versi unduhan ini menyimpan perubahan di perangkat ini saja (localStorage), tidak tersambung langsung ke kantor tim.</p></div>
+<div class="card"><h2>🎬 Produksi</h2><div id="produksi"></div></div>
+</section>
+<section id="tab-laporan">
+<div class="card"><h2>🔔 Laporan Tim</h2><div id="laporan"></div></div>
+</section>
+<section id="tab-tim">
+<div class="card"><h2>👥 21 Karyawan Tim Sukses</h2><div class="grid" id="tim"></div></div>
+</section>
+<section id="tab-video">
+<div class="card"><h2>🎥 Keputusan Video</h2><div id="video"></div>
+<p class="note">Tombol setuju/tidak tersimpan di perangkat ini. Untuk keputusan resmi, sampaikan juga lewat Discord atau aplikasi utama.</p></div>
+</section>
+<section id="tab-perintah">
+<div class="card"><h2>📣 Perintah Kaiser</h2>
+<textarea id="cmdInput" rows="3" placeholder="Tulis perintah untuk tim…"></textarea>
+<button class="primary" id="cmdAdd">Simpan Perintah</button>
+<div id="cmdList"></div>
+<p class="note">Perintah tersimpan di perangkat ini (localStorage). Perintah resmi yang dibaca tim tiap 1 menit ada di aplikasi utama dan Discord.</p></div>
+</section>
+</main>
+<nav id="nav"></nav>
+<script>
+var THEMES=[["adem","Gelap Adem"],["teal","Gelap Teal"],["ungu","Gelap Ungu"],["biru","Biru Malam"],["krem","Terang Krem"]];
+var TABS=[["monitor","📊 Monitor"],["laporan","🔔 Laporan"],["tim","👥 Tim"],["video","🎥 Video"],["perintah","📣 Perintah"]];
+var LIMITS=[
+["Claude akun 1 — Kaizer Free","Tersedia","9 skill tim aktif, terakhir render Kamu marah ya v2 selesai tanpa limit",""],
+["Claude akun 2 — kaizer Free","Tersedia","12 skill unggahan aktif, terakhir dipakai workflow Nalarka",""],
+["Google Antigravity Starter","Kuota habis","Habis setelah 1 video berat, reset sekitar 22 Desember 2026","bad"],
+["Google Flow Omni","Tersedia","Terpakai 35 kredit untuk 5 scene, kredit gratis refresh harian","warn"],
+["Render lokal","Tanpa limit","Jalur lokal Antigravity tetap jalan tanpa kuota",""]];
+var PRODUKSI=[
+["Terserah (v2 bersuara)","Tayang 15 Des 2026 · 19.00 WIB","TikTok + YouTube Shorts @obrolan.pasangan"],
+["Kamu marah ya? v4 (tangan bulat)","Tayang 16 Des 2026 · 19.00 WIB","Disetujui Kaiser: “akhirnya bagus”"],
+["Desember, kita ngapain aja?","Antrean produksi","Terrace malam, standar karakter natural"]];
+var LAPORAN=[
+["✅ Kamu marah ya v4 disetujui Kaiser","15 Des 2026 — dijadwalkan tayang 16 Des 19.00 WIB"],
+["🎬 Video contoh standar masuk Claude","Claude mempelajari v4 sebagai acuan render berikutnya"],
+["⏳ Antigravity kena limit","Kuota habis, reset sekitar 22 Des; jalur lokal tetap jalan"],
+["🎨 Lokasi disesuaikan tema","Arahan Kaiser: jangan di tempat yang sama terus"]];
+var TIM=[["Bara","👑 Pemimpin Utama"],["Nara","🏢 Direktur Operasional"],["Mila","🗂️ Sekretaris Kantor"],["Raka","🔎 Riset / Trend & Hook"],["Sinta","✍️ Kreatif / Storyteller"],["Maya","🧠 Mentor Psikologi Hubungan"],["Kiko","🎨 Animator"],["Dimas","🎬 Editor"],["Riko","🖼️ Cover & Judul"],["Lintang","🎵 Sound & Musik"],["Arka","🧍 Rigging & Animasi 3D"],["Yuna","📣 Marketing & Affiliate"],["Bima","🚀 Publikasi"],["Tari","📊 Data & Analitik"],["Rian","🔍 Quality Control"],["Laras","⚖️ Legal & Kepatuhan"],["Galih","🛡️ IT & Keamanan"],["Nadia","💬 Community Manager"],["Sari","🤝 HR & Budaya Kantor"],["Fajar","💰 Keuangan & Monetisasi"],["Kian","⏳ Pengurus Kuota/Limit"]];
+var VIDEO=[["terserah-v2","Terserah v2","Tayang 15 Des 19.00 WIB"],["kamu-marah-v4","Kamu marah ya? v4","Tayang 16 Des 19.00 WIB"]];
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var theme=load("ts-theme","adem");
+function renderThemes(){document.body.setAttribute("data-theme",theme);el("themes").innerHTML=THEMES.map(function(t){return '<button data-theme="'+t[0]+'" class="'+(t[0]===theme?"active":"")+'">'+t[1]+"</button>"}).join("");
+Array.prototype.forEach.call(el("themes").children,function(b){b.onclick=function(){theme=b.getAttribute("data-theme");save("ts-theme",theme);renderThemes()}})}
+var tab="monitor";
+function renderNav(){el("nav").innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(t[0]===tab?"active":"")+'">'+t[1]+"</button>"}).join("");
+Array.prototype.forEach.call(el("nav").children,function(b){b.onclick=function(){tab=b.getAttribute("data-tab");TABS.forEach(function(t){el("tab-"+t[0]).classList.toggle("active",t[0]===tab)});renderNav()}})}
+el("limits").innerHTML=LIMITS.map(function(l){return '<div class="row"><div><b>'+esc(l[0])+"</b><small>"+esc(l[2])+'</small></div><span class="badge '+l[3]+'">'+esc(l[1])+"</span></div>"}).join("");
+el("produksi").innerHTML=PRODUKSI.map(function(p){return '<div class="row"><div><b>'+esc(p[0])+"</b><small>"+esc(p[2])+'</small></div><span class="badge">'+esc(p[1])+"</span></div>"}).join("");
+el("laporan").innerHTML=LAPORAN.map(function(r){return '<div class="row"><div><b>'+esc(r[0])+"</b><small>"+esc(r[1])+"</small></div></div>"}).join("");
+el("tim").innerHTML=TIM.map(function(t){return '<div class="emp"><b>'+esc(t[0])+"</b><span>"+esc(t[1])+"</span></div>"}).join("");
+var decisions=load("ts-decisions",{});
+function renderVideo(){el("video").innerHTML=VIDEO.map(function(v){var d=decisions[v[0]];
+return '<div class="row"><div><b>'+esc(v[1])+"</b><small>"+esc(v[2])+(d?" · Keputusan: "+(d==="setuju"?"✅ Setuju":"❌ Tidak"):"")+'</small></div><div><button class="ok" data-v="'+v[0]+'" data-d="setuju">✅</button> <button class="no" data-v="'+v[0]+'" data-d="tidak">❌</button></div></div>'}).join("");
+Array.prototype.forEach.call(el("video").querySelectorAll("button"),function(b){b.onclick=function(){decisions[b.getAttribute("data-v")]=b.getAttribute("data-d");save("ts-decisions",decisions);renderVideo()}})}
+var commands=load("ts-commands",[]);
+function renderCommands(){el("cmdList").innerHTML=commands.length?commands.map(function(c,i){return '<div class="row"><div>'+esc(c)+'</div><button data-i="'+i+'">Hapus</button></div>'}).join(""):'<p class="note">Belum ada perintah tersimpan.</p>';
+Array.prototype.forEach.call(el("cmdList").querySelectorAll("button"),function(b){b.onclick=function(){commands.splice(+b.getAttribute("data-i"),1);save("ts-commands",commands);renderCommands()}})}
+el("cmdAdd").onclick=function(){var v=el("cmdInput").value.trim();if(!v)return;commands.unshift(v);save("ts-commands",commands);el("cmdInput").value="";renderCommands()};
+renderThemes();renderNav();renderVideo();renderCommands();
+</script>
+</body>
+</html>
